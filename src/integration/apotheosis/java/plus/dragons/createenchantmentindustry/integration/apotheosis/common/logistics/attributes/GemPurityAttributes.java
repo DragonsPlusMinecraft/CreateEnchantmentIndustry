@@ -45,7 +45,7 @@ public record GemPurityAttributes(Purity purity) implements ItemAttribute {
 
     @Override
     public boolean appliesTo(ItemStack stack, Level world) {
-        return (stack.is(Apoth.Items.GEM));
+        return stack.is(Apoth.Items.GEM) && GemItem.getPurity(stack) == purity;
     }
 
     @Override
