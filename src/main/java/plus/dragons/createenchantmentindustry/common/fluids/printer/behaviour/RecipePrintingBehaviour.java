@@ -28,6 +28,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.Nullable;
@@ -41,6 +42,7 @@ import plus.dragons.createenchantmentindustry.util.CEILang;
 public class RecipePrintingBehaviour implements PrintingBehaviour {
     public static final RecipePrintingBehaviour EMPTY = new RecipePrintingBehaviour(ItemStack.EMPTY);
     private final ItemStack template;
+    private final RecipeManager.CachedCheck<PrintingInput, PrintingRecipe> regularRecipes = RecipeManager.createCheck(CEIRecipes.PRINTING.getType());
     private @Nullable RecipeHolder<PrintingRecipe> lastRecipe;
 
     public RecipePrintingBehaviour(ItemStack template) {
@@ -49,18 +51,10 @@ public class RecipePrintingBehaviour implements PrintingBehaviour {
 
     private Optional<PrintingRecipe> findRecipe(Level level, ItemStack stack, FluidStack fluidStack) {
         var input = new PrintingInput(stack, template, fluidStack);
-        var holder = SequencedAssemblyRecipe.getRecipe(level, input, CEIRecipes.PRINTING.getType(), PrintingRecipe.class);
-        if (holder.isPresent()) {
-            lastRecipe = holder.get();
-            return holder.map(RecipeHolder::value);
-        }
-        holder = level.getRecipeManager().getRecipeFor(CEIRecipes.PRINTING.getType(), input, level, lastRecipe);
-        if (holder.isPresent()) {
-            lastRecipe = holder.get();
-            return holder.map(RecipeHolder::value);
-        }
-        lastRecipe = null;
-        return Optional.empty();
+        var recipe = SequencedAssemblyRecipe.getRecipe(level, input, CEIRecipes.PRINTING.getType(), PrintingRecipe.class)
+                .or(() -> regularRecipes.getRecipeFor(input, level));
+        lastRecipe = recipe.orElse(null);
+        return recipe.map(RecipeHolder::value);
     }
 
     @Override
@@ -83,7 +77,10 @@ public class RecipePrintingBehaviour implements PrintingBehaviour {
     @Override
     public ItemStack getResult(Level level, ItemStack stack, FluidStack fluidStack) {
         return findRecipe(level, stack, fluidStack)
-                .map(recipe -> recipe.getRollableResults().getFirst().getStack())
+                .map(recipe -> {
+                    var results = recipe.rollResults(level.random);
+                    return results.isEmpty() ? ItemStack.EMPTY : results.getFirst();
+                })
                 .orElse(ItemStack.EMPTY);
     }
 
