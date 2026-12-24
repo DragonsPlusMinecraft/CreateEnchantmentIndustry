@@ -81,10 +81,14 @@ public class GrindstoneDrainBlockEntity extends KineticBlockEntity implements Cl
         inventory = new ProcessingInventory(this::start) {
             @Override
             public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-                var space = tank.getPrimaryHandler().getSpace();
-                int a = GrindstoneHelper.getExperienceFromItem(stack);
-                int b = GrindstoneHelper.getExperienceFromGrindingRecipe(level, stack);
-                if (a > space || b > space) return stack;
+                if (stack.isEmpty())
+                    return ItemStack.EMPTY;
+                if (!isItemValid(slot, stack))
+                    return stack;
+                int space = tank.getPrimaryHandler().getSpace();
+                if (GrindstoneHelper.getExperienceFromItem(stack) > space
+                        || GrindstoneHelper.getExperienceFromGrindingRecipe(level, stack) > space)
+                    return stack;
                 return super.insertItem(slot, stack, simulate);
             }
 
