@@ -29,7 +29,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -50,14 +50,12 @@ import plus.dragons.createenchantmentindustry.util.CEIIntIntPair;
 import plus.dragons.createenchantmentindustry.util.CEILang;
 
 public class EnchantedBookPrintingBehaviour implements PrintingBehaviour {
-    private final Level level;
     private final SmartFluidTankBehaviour tank;
     private final ItemStack original;
     private final Map<Enchantment, Integer> enchantments;
     private final int cost;
 
-    private EnchantedBookPrintingBehaviour(Level level, SmartFluidTankBehaviour tank, ItemStack original, Map<Enchantment, Integer> enchantments) {
-        this.level = level;
+    private EnchantedBookPrintingBehaviour(SmartFluidTankBehaviour tank, ItemStack original, Map<Enchantment, Integer> enchantments) {
         this.tank = tank;
         this.original = original;
         this.enchantments = Map.copyOf(enchantments);
@@ -79,23 +77,23 @@ public class EnchantedBookPrintingBehaviour implements PrintingBehaviour {
         var enchantments = CEIItemData.getEnchantments(stack);
         if (enchantments.isEmpty())
             return Optional.of(DataResult.error(() -> CEICommon.asLocalization("gui.printer.enchanted_book.invalid")));
-        if (enchantments.keySet().stream().anyMatch(enchantment -> isDenied(level, enchantment))) {
+        if (enchantments.keySet().stream().anyMatch(EnchantedBookPrintingBehaviour::isDenied)) {
             if (CEIConfig.fluids().printingEnchantedBookDenylistStopCopying.get()) {
                 return Optional.of(DataResult.error(() -> CEICommon.asLocalization("gui.printer.enchanted_book.denied")));
             } else {
                 var allowed = new LinkedHashMap<Enchantment, Integer>();
                 enchantments.forEach((enchantment, enchantmentLevel) -> {
-                    if (!isDenied(level, enchantment))
+                    if (!isDenied(enchantment))
                         allowed.put(enchantment, enchantmentLevel);
                 });
                 if (allowed.isEmpty())
                     return Optional.of(DataResult.error(() -> CEICommon.asLocalization("gui.printer.enchanted_book.all_denied")));
                 else {
-                    return Optional.of(DataResult.success(new EnchantedBookPrintingBehaviour(level, tank, stack, allowed)));
+                    return Optional.of(DataResult.success(new EnchantedBookPrintingBehaviour(tank, stack, allowed)));
                 }
             }
         }
-        return Optional.of(DataResult.success(new EnchantedBookPrintingBehaviour(level, tank, stack, enchantments)));
+        return Optional.of(DataResult.success(new EnchantedBookPrintingBehaviour(tank, stack, enchantments)));
     }
 
     private OptionalInt getCost(FluidStack fluid) {
@@ -159,20 +157,15 @@ public class EnchantedBookPrintingBehaviour implements PrintingBehaviour {
                                 ? ChatFormatting.GREEN
                                 : ChatFormatting.RED))
                 .style(ChatFormatting.GRAY).forGoggles(tooltip));
-        var registry = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
         enchantments.entrySet().stream()
-                .sorted(Map.Entry.comparingByKey(Comparator.comparingInt(registry::getId)))
+                .sorted(Map.Entry.comparingByKey(Comparator.comparingInt(BuiltInRegistries.ENCHANTMENT::getId)))
                 .forEach(entry -> CEILang.builder()
                         .add(entry.getKey().getFullname(entry.getValue()))
                         .forGoggles(tooltip, 1));
         return true;
     }
 
-    private static boolean isDenied(Level level, Enchantment enchantment) {
-        var registry = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
-        return registry.getResourceKey(enchantment)
-                .flatMap(registry::getHolder)
-                .map(holder -> holder.is(CEIEnchantments.MOD_TAGS.printingDeny))
-                .orElse(false);
+    private static boolean isDenied(Enchantment enchantment) {
+        return BuiltInRegistries.ENCHANTMENT.wrapAsHolder(enchantment).is(CEIEnchantments.MOD_TAGS.printingDeny);
     }
 }
