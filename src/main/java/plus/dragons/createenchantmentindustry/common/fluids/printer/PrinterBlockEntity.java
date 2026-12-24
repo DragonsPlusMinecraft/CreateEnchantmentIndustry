@@ -181,7 +181,7 @@ public class PrinterBlockEntity extends SmartBlockEntity implements IHaveGoggleI
         fluidStack.shrink(active.requiredFluidAmount());
         setFluidInTank(fluidStack);
         PrintingBehaviour printing = completedPrinting.get();
-        printing.getResult(level, active.input().copy(), active.fluid().copy());
+        printing.getRequiredFluidAmount(level, active.input().copy(), active.fluid().copy());
         printing.onFinished(level, worldPosition, this);
         awardPrintingAdvancements(active.result(), printing);
         advancement.awardStat(CEIStats.PRINT.get(), 1);
