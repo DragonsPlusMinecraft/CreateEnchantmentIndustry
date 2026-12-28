@@ -194,7 +194,7 @@
   "create_enchantment_industry.ponder.experience_hatch.intro.text_7": "これで、あなたの経験値を「青緑色の経験値」として直接保存し、抽出できるようになりました。",
   "create_enchantment_industry.ponder.experience_lantern.intro.header": "経験値ランタンの紹介",
   "create_enchantment_industry.ponder.experience_lantern.intro.text_1": "経験値ランタンは、近くのプレイヤーと経験値オーブから経験値を吸収します。内部に蓄えられた経験値の量に応じて光ります。",
-  "create_enchantment_industry.ponder.experience_lantern.intro.text_2": "経験ランタンはからくりに組み込んだ状態でも作用します",
+  "create_enchantment_industry.ponder.experience_lantern.intro.text_4": "経験ランタンはからくりに組み込んだ状態でも作用します",
   "create_enchantment_industry.ponder.mechanical_grindstone.extra.header": "メカニカル砥石による研磨",
   "create_enchantment_industry.ponder.mechanical_grindstone.extra.text_1": "メカニカル砥石は砥石のすべての機能を備えているだけでなく...",
   "create_enchantment_industry.ponder.mechanical_grindstone.extra.text_2": "...紙やすりの機能も持っています",

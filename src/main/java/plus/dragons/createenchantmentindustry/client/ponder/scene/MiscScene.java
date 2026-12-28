@@ -25,6 +25,7 @@ import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
 import java.util.List;
 import net.createmod.catnip.math.Pointing;
+import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.element.ElementLink;
 import net.createmod.ponder.api.element.WorldSectionElement;
 import net.createmod.ponder.api.scene.SceneBuilder;
@@ -38,11 +39,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import plus.dragons.createdragonsplus.common.registry.CDPItems;
 import plus.dragons.createenchantmentindustry.client.ponder.CEIPonderScenes;
+import plus.dragons.createenchantmentindustry.common.fluids.lantern.ExperienceLanternBlockEntity;
+import plus.dragons.createenchantmentindustry.common.fluids.lantern.ExperienceLanternRangeBehaviour;
 import plus.dragons.createenchantmentindustry.common.fluids.printer.PrinterBehaviour;
 import plus.dragons.createenchantmentindustry.common.fluids.printer.PrinterBlockEntity;
 import plus.dragons.createenchantmentindustry.common.registry.CEIFluids;
@@ -265,10 +269,34 @@ public class MiscScene {
         scene.idle(10);
 
         scene.overlay().showText(100)
-                .text("Experience Lantern absorbs experience from nearby players and experience orb. It glows according to the amount of experience stored internally")
+                .text("The Experience Lantern collects XP from nearby players and XP orbs. It glows brighter as it fills")
                 .placeNearTarget()
                 .pointAt(util.vector().centerOf(2, 1, 2));
         scene.idle(100);
+
+        var panel = util.vector().topOf(2, 1, 2);
+        scene.overlay().showFilterSlotInput(panel, Direction.UP, 80);
+        scene.overlay().showControls(panel, Pointing.DOWN, 70).rightClick();
+        scene.overlay().showText(80)
+                .text("Hold right-click on the top panel to adjust the range for draining XP from players")
+                .attachKeyFrame()
+                .placeNearTarget()
+                .pointAt(panel);
+        scene.idle(90);
+
+        var center = util.vector().centerOf(2, 1, 2);
+        Object range = new Object();
+        scene.overlay().chaseBoundingBoxOutline(PonderPalette.GREEN, range, AABB.ofSize(center, 2, 2, 2), 30);
+        scene.overlay().showText(100)
+                .text("The range extends 1 to 4 blocks from the center in each direction. XP orb collection is unchanged")
+                .attachKeyFrame()
+                .pointAt(panel);
+        scene.idle(30);
+        scene.world().modifyBlockEntity(util.grid().at(2, 6, 2), ExperienceLanternBlockEntity.class,
+                be -> be.getBehaviour(ExperienceLanternRangeBehaviour.TYPE).setValue(2));
+        scene.overlay().chaseBoundingBoxOutline(PonderPalette.GREEN, range, AABB.ofSize(center, 4, 4, 4), 70);
+        scene.idle(80);
+
         scene.world().hideIndependentSection(lantern, Direction.UP);
         scene.idle(10);
 
@@ -281,7 +309,7 @@ public class MiscScene {
         scene.overlay().showText(60)
                 .attachKeyFrame()
                 .pointAt(util.vector().centerOf(util.grid().at(2, 2, 0)))
-                .text("Experience Lantern also works on Contraption");
+                .text("The lantern keeps its player drain range on moving Contraptions");
         scene.idle(70);
 
         scene.world().setKineticSpeed(util.select().fromTo(2, 4, 2, 2, 5, 2), -24);
