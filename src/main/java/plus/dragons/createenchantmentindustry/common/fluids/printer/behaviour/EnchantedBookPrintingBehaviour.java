@@ -84,21 +84,20 @@ public class EnchantedBookPrintingBehaviour implements PrintingBehaviour {
         var enchantments = EnchantmentHelper.getEnchantmentsForCrafting(stack);
         if (enchantments.isEmpty())
             return Optional.of(DataResult.error(() -> CEICommon.asLocalization("gui.printer.enchanted_book.invalid")));
-        if (enchantments.keySet().stream().anyMatch(enchantment -> enchantment.is(CEIEnchantments.MOD_TAGS.printingDeny))) {
-            if (CEIConfig.fluids().printingEnchantedBookDenylistStopCopying.get()) {
+        if (enchantments.keySet().stream().anyMatch(EnchantedBookPrintingBehaviour::isDenied)) {
+            if (CEIConfig.fluids().printingEnchantedBookDenylistStopCopying.get())
                 return Optional.of(DataResult.error(() -> CEICommon.asLocalization("gui.printer.enchanted_book.denied")));
-            } else {
-                var rest = enchantments.keySet().stream().filter(enchantment -> !enchantment.is(CEIEnchantments.MOD_TAGS.printingDeny)).toList();
-                if (rest.isEmpty())
-                    return Optional.of(DataResult.error(() -> CEICommon.asLocalization("gui.printer.enchanted_book.all_denied")));
-                else {
-                    var result = new ItemEnchantments.Mutable(enchantments);
-                    result.removeIf(rest::contains);
-                    return Optional.of(DataResult.success(new EnchantedBookPrintingBehaviour(level, tank, stack, result.toImmutable())));
-                }
-            }
+            var allowed = new ItemEnchantments.Mutable(enchantments);
+            allowed.removeIf(EnchantedBookPrintingBehaviour::isDenied);
+            enchantments = allowed.toImmutable();
+            if (enchantments.isEmpty())
+                return Optional.of(DataResult.error(() -> CEICommon.asLocalization("gui.printer.enchanted_book.all_denied")));
         }
         return Optional.of(DataResult.success(new EnchantedBookPrintingBehaviour(level, tank, stack, enchantments)));
+    }
+
+    private static boolean isDenied(Holder<Enchantment> enchantment) {
+        return enchantment.is(CEIEnchantments.MOD_TAGS.printingDeny);
     }
 
     private OptionalInt getCost(FluidStack fluid) {
