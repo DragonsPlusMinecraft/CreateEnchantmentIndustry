@@ -402,13 +402,10 @@ public class BlazeForgerInventory extends ItemStackHandler {
             }
 
             int maxLevel = CEIEnchantmentHelper.maxLevel(holder);
-            int extendedMaxLevel = maxLevel + EnchantmentProcessingRules.blazeForgerLevelExtension(holder);
-
-            if (resultLevel > extendedMaxLevel) {
-                resultLevel = extendedMaxLevel;
-            } else if (resultLevel > maxLevel && !forger.special) {
-                resultLevel = maxLevel;
-            }
+            int levelLimit = forger.special
+                    ? maxLevel + EnchantmentProcessingRules.blazeForgerLevelExtension(holder)
+                    : maxLevel;
+            resultLevel = Math.min(resultLevel, levelLimit);
             if (resultLevel <= baseLevel) {
                 rejected.add(RejectedEnchantment.of(holder, additionLevel, RejectionReason.WOULD_NOT_IMPROVE.message()));
                 continue;
