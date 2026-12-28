@@ -23,12 +23,12 @@ import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsFormatter;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
-import java.util.stream.IntStream;
+import com.simibubi.create.foundation.utility.CreateLang;
+import java.util.List;
 import net.createmod.catnip.math.VecHelper;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
@@ -71,17 +71,15 @@ public class ExperienceLanternRangeBehaviour extends ScrollValueBehaviour {
     public ValueSettingsBoard createBoard(Player player, BlockHitResult hitResult) {
         return new ValueSettingsBoard(
                 label,
-                0,
-                MAX_RANGE,
-                IntStream.rangeClosed(1, MAX_RANGE)
-                        .<Component>mapToObj(range -> Component.literal(Integer.toString(range)))
-                        .toList(),
-                new ValueSettingsFormatter(settings -> Component.literal(Integer.toString(settings.row() + 1))));
+                MAX_RANGE - 1,
+                1,
+                List.of(CreateLang.translateDirect("contraptions.chassis.distance")),
+                new ValueSettingsFormatter(settings -> CreateLang.number(settings.value() + 1).component()));
     }
 
     @Override
     public void setValueSettings(Player player, ValueSettings settings, boolean ctrlDown) {
-        int range = Mth.clamp(settings.row(), 0, MAX_RANGE - 1) + 1;
+        int range = Mth.clamp(settings.value(), 0, MAX_RANGE - 1) + 1;
         if (range == getValue())
             return;
         setValue(range);
@@ -90,7 +88,7 @@ public class ExperienceLanternRangeBehaviour extends ScrollValueBehaviour {
 
     @Override
     public ValueSettings getValueSettings() {
-        return new ValueSettings(getValue() - 1, 0);
+        return new ValueSettings(0, getValue() - 1);
     }
 
     private static class RangeTransform extends ValueBoxTransform.Sided {

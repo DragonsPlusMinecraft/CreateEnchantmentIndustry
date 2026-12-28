@@ -5,7 +5,7 @@
     "create_enchantment_industry.gui.experience_hatch.exchange":  "Experience Exchange",
     "create_enchantment_industry.gui.experience_hatch.points":  "Points",
     "create_enchantment_industry.gui.experience_hatch.all":  "All",
-    "create_enchantment_industry.gui.experience_lantern.player_range":  "Player XP Drain Range (blocks)",
+    "create_enchantment_industry.gui.experience_lantern.player_range":  "Player XP Drain Range",
     "create_enchantment_industry.gui.blaze_enchanter.level":  "Enchanting Level",
     "create_enchantment_industry.gui.blaze_enchanter.template.invalid":  "Cannot use this item as a template.",
     "create_enchantment_industry.gui.blaze_enchanter.blaze_mode.normal":  "Normal",

@@ -134,7 +134,7 @@
     "create_enchantment_industry.gui.experience_hatch.all": "全部",
     "create_enchantment_industry.gui.experience_hatch.exchange": "存取经验",
     "create_enchantment_industry.gui.experience_hatch.points": "经验点数",
-    "create_enchantment_industry.gui.experience_lantern.player_range": "玩家经验抽取范围（格）",
+    "create_enchantment_industry.gui.experience_lantern.player_range": "玩家经验抽取范围",
     "create_enchantment_industry.gui.goggles.affix_augmentor": "词缀强化仪",
     "create_enchantment_industry.gui.goggles.affix_augmentor.cost": "强化消耗：%1$s",
     "create_enchantment_industry.gui.goggles.affix_augmentor.empty_tank": "神化精粹储罐为空",
