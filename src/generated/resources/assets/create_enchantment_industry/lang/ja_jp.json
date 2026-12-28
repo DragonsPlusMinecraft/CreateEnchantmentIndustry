@@ -231,6 +231,7 @@
     "create_enchantment_industry.gui.goggles.captured_mob": "Captured Mobs:",
     "create_enchantment_industry.gui.goggles.classic_enchanting.available_target": "エンチャント:",
     "create_enchantment_industry.gui.goggles.classic_enchanting.available_targets": "利用可能なエンチャント:",
+    "create_enchantment_industry.gui.goggles.enchanting.adjusted_level": "Adjusted level: %1$s",
     "create_enchantment_industry.gui.goggles.enchanting.available_targets": "Available Enchantments:",
     "create_enchantment_industry.gui.goggles.enchanting.available_targets.more": "...and %1$s more",
     "create_enchantment_industry.gui.goggles.enchanting.blaze_mode": "Blaze Mode: %1$s",

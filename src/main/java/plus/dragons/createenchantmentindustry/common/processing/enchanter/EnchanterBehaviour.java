@@ -213,6 +213,12 @@ public class EnchanterBehaviour extends ScrollValueBehaviour implements IHaveGog
         if (value > 0) {
             CEILang.translate("gui.goggles.enchanting.level", CEILang.number(value).style(style))
                     .forGoggles(tooltip);
+            ItemStack target = isTemplateMode() ? template : enchanter.heldItem;
+            if (target.isEnchantable()) {
+                int adjustedLevel = CEIEnchantmentHelper.getAdjustedLevel(target, value);
+                CEILang.translate("gui.goggles.enchanting.adjusted_level", CEILang.number(adjustedLevel).style(style))
+                        .forGoggles(tooltip);
+            }
         } else {
             CEILang.translate("gui.goggles.enchanting.level.not_set").style(ChatFormatting.RED).forGoggles(tooltip);
         }

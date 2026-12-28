@@ -269,6 +269,8 @@ All fields are optional. Missing level extension values use the matching server 
 
 Missing cost multipliers use `1.0`. Cost multipliers may be `0.0`, but any otherwise valid operation still costs at least one unit.
 
+Engineer's Goggles show both the selected level and the adjusted level used to find eligible enchantments. The adjustment uses the input item's enchantability in direct mode and the sample's enchantability in template mode. For example, a golden sword sample at level 30 gives an adjusted level of 41.
+
 Blaze Enchanter cost is based on its selected enchanting level, then multiplied by:
 
 * regular or Super Blaze Enchanter global cost multiplier
