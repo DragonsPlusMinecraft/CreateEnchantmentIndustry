@@ -171,7 +171,7 @@ public class CEIDataMaps {
                 .add(ResourceLocation.fromNamespaceAndPath("cyclic", "xpjuice"),
                         20, false,
                         new ModLoadedCondition("cyclic"))
-                .add(ResourceLocation.fromNamespaceAndPath("enderio", "xpjuice"),
+                .add(ResourceLocation.fromNamespaceAndPath("enderio", "fluid_xp_juice_still"),
                         20, false,
                         new ModLoadedCondition("enderio"))
                 .add(ResourceLocation.fromNamespaceAndPath("industrialforegoing", "essence"),
@@ -183,7 +183,7 @@ public class CEIDataMaps {
                 .add(ResourceLocation.fromNamespaceAndPath("pneumaticcraft", "memory_essence"),
                         20, false,
                         new ModLoadedCondition("pneumaticcraft"))
-                .add(ResourceLocation.fromNamespaceAndPath("reliquary", "xp_juice_still"),
+                .add(ResourceLocation.fromNamespaceAndPath("reliquary", "xp_still"),
                         20, false,
                         new ModLoadedCondition("reliquary"))
                 .add(ResourceLocation.fromNamespaceAndPath("sophisticatedcore", "xp_still"),
