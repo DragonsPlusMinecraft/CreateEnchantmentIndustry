@@ -23,7 +23,6 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
-import java.util.OptionalInt;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
@@ -41,12 +40,11 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import plus.dragons.createdragonsplus.util.Pairs;
 import plus.dragons.createenchantmentindustry.common.CEICommon;
+import plus.dragons.createenchantmentindustry.common.fluids.printer.behaviour.EnchantedBookPrintingBehaviour;
 import plus.dragons.createenchantmentindustry.common.processing.enchanter.CEIEnchantmentHelper;
 import plus.dragons.createenchantmentindustry.common.registry.CEIDataMaps;
 import plus.dragons.createenchantmentindustry.common.registry.CEIEnchantments;
 import plus.dragons.createenchantmentindustry.common.registry.CEIFluids;
-import plus.dragons.createenchantmentindustry.config.CEIConfig;
-import plus.dragons.createenchantmentindustry.util.CEIIntIntPair;
 
 public class EnchantedBookPrintingRecipeJEI implements PrintingRecipeJEI {
     public static final PrintingRecipeJEI.Type TYPE = PrintingRecipeJEI
@@ -102,20 +100,6 @@ public class EnchantedBookPrintingRecipeJEI implements PrintingRecipeJEI {
                 .map(enchantment -> EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, level)));
     }
 
-    private OptionalInt getCost() {
-        return resolveEnchantment()
-                .map(enchantment -> {
-                    Optional<CEIIntIntPair> optional = Optional.empty();
-                    var customCost = enchantment.getData(CEIDataMaps.PRINTING_ENCHANTED_BOOK_COST);
-                    if (customCost != null) {
-                        optional = customCost.stream().filter(pair -> pair.level() == level).findFirst();
-                    }
-                    return (int) (optional.map(CEIIntIntPair::value).orElseGet(() -> CEIEnchantmentHelper.getEnchantmentCost(enchantment, level)) * CEIConfig.fluids().printingEnchantedBookCostMultiplier.get());
-                })
-                .map(OptionalInt::of)
-                .orElseGet(OptionalInt::empty);
-    }
-
     @Override
     public void setBase(IRecipeSlotBuilder slot) {
         slot.addItemLike(Items.BOOK);
@@ -128,7 +112,8 @@ public class EnchantedBookPrintingRecipeJEI implements PrintingRecipeJEI {
 
     @Override
     public void setFluid(IRecipeSlotBuilder slot) {
-        getCost().ifPresent(cost -> {
+        resolveEnchantment().ifPresent(enchantment -> {
+            int cost = EnchantedBookPrintingBehaviour.getPrintingCost(enchantment, level);
             slot.addFluidStack(CEIFluids.EXPERIENCE.get(), cost);
             CEIDataMaps.getSourceFluidEntries(CEIDataMaps.FLUID_UNIT_EXPERIENCE)
                     .forEach(Pairs.accept((fluid, unit) -> slot.addFluidStack(fluid, (long) unit * cost)));

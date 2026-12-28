@@ -25,7 +25,6 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -51,7 +50,6 @@ import plus.dragons.createenchantmentindustry.common.processing.enchanter.CEIEnc
 import plus.dragons.createenchantmentindustry.common.registry.CEIDataMaps;
 import plus.dragons.createenchantmentindustry.common.registry.CEIEnchantments;
 import plus.dragons.createenchantmentindustry.config.CEIConfig;
-import plus.dragons.createenchantmentindustry.util.CEIIntIntPair;
 import plus.dragons.createenchantmentindustry.util.CEILang;
 
 public class EnchantedBookPrintingBehaviour implements PrintingBehaviour {
@@ -66,16 +64,20 @@ public class EnchantedBookPrintingBehaviour implements PrintingBehaviour {
         this.tank = tank;
         this.original = original;
         this.enchantments = enchantments;
-        AtomicInteger result = new AtomicInteger(0);
-        enchantments.entrySet().forEach(entry -> {
-            Optional<CEIIntIntPair> optional = Optional.empty();
-            var customCost = entry.getKey().getData(CEIDataMaps.PRINTING_ENCHANTED_BOOK_COST);
-            if (customCost != null) {
-                optional = customCost.stream().filter(pair -> pair.level() == entry.getIntValue()).findFirst();
+        this.cost = enchantments.entrySet().stream()
+                .mapToInt(entry -> getPrintingCost(entry.getKey(), entry.getIntValue()))
+                .sum();
+    }
+
+    public static int getPrintingCost(Holder<Enchantment> enchantment, int level) {
+        var customCosts = enchantment.getData(CEIDataMaps.PRINTING_ENCHANTED_BOOK_COST);
+        if (customCosts != null) {
+            for (var cost : customCosts) {
+                if (cost.level() == level)
+                    return cost.value();
             }
-            result.addAndGet(optional.map(CEIIntIntPair::value).orElseGet(() -> (int) (CEIEnchantmentHelper.getEnchantmentCost(entry.getKey(), entry.getIntValue()) * CEIConfig.fluids().printingEnchantedBookCostMultiplier.get())));
-        });
-        this.cost = result.get();
+        }
+        return (int) (CEIEnchantmentHelper.getEnchantmentCost(enchantment, level) * CEIConfig.fluids().printingEnchantedBookCostMultiplier.get());
     }
 
     public static Optional<DataResult<PrintingBehaviour>> create(Level level, SmartFluidTankBehaviour tank, ItemStack stack) {
