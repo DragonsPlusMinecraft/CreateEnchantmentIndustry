@@ -451,6 +451,12 @@ Infusing recipes run through the Infuser and Basin. They follow Create processin
 
 Apothic Enchanting `apothic_enchanting:infusion` recipes are also converted into Infusing recipes.
 
+### Apotheosis Attribute Filters
+
+* **Is a gem** matches loose gems of every grade, including fully upgraded gems. Combine it with **Can be Salvaged** in an Allow-List (All) to route salvageable gems. **Has gem socketed** matches equipment.
+* **Has an affix** matches any valid affix. **Has affix rarity** uses the sampled equipment's rarity ID, including custom rarities. Gem grades have their own filter.
+* **Has an extractable affix** checks the first valid affix in ID order, just like the Blaze Composer. At least one template tier in its matching mode must pass the level limits and datapack rules. The filter does not inspect a particular machine's template or fuel supply.
+
 ### Bulk Salvaging
 
 When Apotheosis integration is enabled and Apotheosis is loaded, Create: Enchantment Industry adds a fan processing type for Salvaging Table logic.

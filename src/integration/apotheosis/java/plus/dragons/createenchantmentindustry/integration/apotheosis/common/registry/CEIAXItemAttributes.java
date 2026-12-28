@@ -23,8 +23,11 @@ import static plus.dragons.createenchantmentindustry.integration.apothic_enchant
 import com.simibubi.create.api.registry.CreateRegistries;
 import com.simibubi.create.content.logistics.item.filter.attribute.ItemAttributeType;
 import com.simibubi.create.content.logistics.item.filter.attribute.SingletonItemAttribute;
+import dev.shadowsoffire.apotheosis.adventure.affix.AffixHelper;
+import dev.shadowsoffire.apotheosis.adventure.affix.AffixInstance;
 import dev.shadowsoffire.apotheosis.adventure.socket.SocketHelper;
 import dev.shadowsoffire.apotheosis.adventure.socket.gem.GemInstance;
+import dev.shadowsoffire.apotheosis.adventure.socket.gem.GemItem;
 import java.util.function.BiPredicate;
 import java.util.function.Supplier;
 import net.minecraft.world.item.ItemStack;
@@ -33,8 +36,10 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 import plus.dragons.createenchantmentindustry.integration.apotheosis.common.kinetics.fan.salvaging.SalvagingHelper;
+import plus.dragons.createenchantmentindustry.integration.apotheosis.common.logistics.attributes.AffixRarityAttribute;
 import plus.dragons.createenchantmentindustry.integration.apotheosis.common.logistics.attributes.GemPurityAttributes;
 import plus.dragons.createenchantmentindustry.integration.apotheosis.common.processing.affix.affixEnhancer.AffixAugmentorBlockEntity;
+import plus.dragons.createenchantmentindustry.integration.apotheosis.common.processing.affix.blazeComposer.template.AffixTemplateOps;
 import plus.dragons.createenchantmentindustry.integration.apotheosis.common.processing.socket.gem.gemCutter.GemCutterBlockEntity;
 import plus.dragons.createenchantmentindustry.integration.apothic_enchanting.common.CEIACommon;
 
@@ -56,15 +61,35 @@ public class CEIAXItemAttributes {
             "has no empty socket",
             (stack, level) -> SocketHelper.hasEmptySockets(stack));
 
+    public static final RegistryObject<ItemAttributeType> IS_GEM = singleton("is_gem",
+            "is a gem",
+            "is not a gem",
+            (stack, level) -> stack.getItem() instanceof GemItem);
+
     public static final RegistryObject<ItemAttributeType> IS_UPGRADABLE_GEM = singleton("is_upgradable_gem",
             "is upgradable gem",
             "is not upgradable gem",
             (stack, level) -> GemCutterBlockEntity.isUpgradableGem(stack));
 
+    public static final RegistryObject<ItemAttributeType> HAS_AFFIX = singleton("has_affix",
+            "has an affix",
+            "has no affixes",
+            (stack, level) -> AffixHelper.getAffixes(stack).values().stream().anyMatch(AffixInstance::isValid));
+
+    public static final RegistryObject<ItemAttributeType> HAS_EXTRACTABLE_AFFIX = singleton("has_extractable_affix",
+            "has an extractable affix",
+            "has no extractable affix",
+            (stack, level) -> AffixTemplateOps.hasExtractableAffix(stack));
+
     public static final RegistryObject<ItemAttributeType> HAS_UPGRADABLE_AFFIX = singleton("has_upgradable_affix",
             "has upgradable affix",
             "has no upgradable affix",
             (stack, level) -> AffixAugmentorBlockEntity.hasUpgradableAffix(stack));
+
+    public static final RegistryObject<ItemAttributeType> AFFIX_RARITY = complex("affix_rarity",
+            "has affix rarity %1$s",
+            "does not have affix rarity %1$s",
+            AffixRarityAttribute.Type::new);
 
     public static final RegistryObject<ItemAttributeType> GEM_PURITY = complex("gem_purity",
             "is a gem of %1$s purity",

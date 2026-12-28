@@ -95,20 +95,10 @@ public class AffixTemplateOps {
         if (instance == null)
             return invalid(FailureReason.EQUIPMENT_HAS_NO_AFFIX);
 
-        AffixTemplateEntry entry = new AffixTemplateEntry(
-                exact(instance.affix()),
-                instance.level(),
-                List.of(new ResourceLocation("apotheosis", category.getName())),
-                instance.level() > AffixLevelLimits.EXTENDED_MAX_LEVEL);
-        AffixTemplateData data = AffixTemplateData.single(rarity, entry);
-        Result levelFailure = validateExtractionLevel(templateItem.tier(), superMode, entry);
-        if (levelFailure != null)
-            return levelFailure;
-        Result holdFailure = validateEntryLevel(templateItem.tier(), data.rarity(), entry);
-        if (holdFailure != null)
-            return holdFailure;
-        if (AffixComposingRules.INSTANCE.denies(BlazeComposerMode.EXTRACT, superMode, entry, data.rarity()))
-            return invalid(FailureReason.AFFIX_DENIED_BY_RULE, AffixTemplateDisplay.affixName(instance), modeName(BlazeComposerMode.EXTRACT));
+        AffixTemplateEntry entry = extractionEntry(instance, category);
+        Result failure = validateExtraction(templateItem.tier(), rarity, instance, entry);
+        if (failure != null)
+            return failure;
 
         ItemStack equipment = single(equipmentInput);
         OverlimitAffixHelper.removeAffix(equipment, instance.affix());
@@ -128,7 +118,7 @@ public class AffixTemplateOps {
                 BlazeComposingCost.Operation.EXTRACT_SNAPSHOT,
                 BlazeComposerMode.EXTRACT,
                 templateItem.tier(),
-                data.rarity(),
+                rarity,
                 entry,
                 0,
                 entry.level());
@@ -394,6 +384,48 @@ public class AffixTemplateOps {
                 : invalid(FailureReason.APOTHEOTIC_TEMPLATE_REQUIRES_SUPER_MODE);
     }
 
+    public static boolean hasExtractableAffix(ItemStack stack) {
+        if (stack.isEmpty())
+            return false;
+        var rarity = AffixHelper.getRarity(stack);
+        if (!rarity.isBound())
+            return false;
+        LootCategory category = LootCategory.forItem(stack);
+        if (category.isNone())
+            return false;
+        AffixInstance instance = firstAffix(stack);
+        if (instance == null)
+            return false;
+
+        AffixTemplateEntry entry = extractionEntry(instance, category);
+        for (AffixTemplateTier tier : AffixTemplateTier.values()) {
+            if (validateExtraction(tier, rarity, instance, entry) == null)
+                return true;
+        }
+        return false;
+    }
+
+    private static AffixTemplateEntry extractionEntry(AffixInstance instance, LootCategory category) {
+        return new AffixTemplateEntry(
+                exact(instance.affix()),
+                instance.level(),
+                List.of(new ResourceLocation("apotheosis", category.getName())),
+                instance.level() > AffixLevelLimits.EXTENDED_MAX_LEVEL);
+    }
+
+    private static Result validateExtraction(AffixTemplateTier tier, DynamicHolder<LootRarity> rarity, AffixInstance instance, AffixTemplateEntry entry) {
+        boolean superMode = tier.isSuper();
+        Result levelFailure = validateExtractionLevel(tier, superMode, entry);
+        if (levelFailure != null)
+            return levelFailure;
+        Result holdFailure = validateEntryLevel(tier, rarity, entry);
+        if (holdFailure != null)
+            return holdFailure;
+        if (AffixComposingRules.INSTANCE.denies(BlazeComposerMode.EXTRACT, superMode, entry, rarity))
+            return invalid(FailureReason.AFFIX_DENIED_BY_RULE, AffixTemplateDisplay.affixName(instance), modeName(BlazeComposerMode.EXTRACT));
+        return null;
+    }
+
     private static Result validateExtractionLevel(AffixTemplateTier tier, boolean superMode, AffixTemplateEntry entry) {
         if (superMode)
             return null;
@@ -564,8 +596,7 @@ public class AffixTemplateOps {
     private static AffixInstance firstAffix(ItemStack stack) {
         return AffixHelper.getAffixes(stack).values().stream()
                 .filter(AffixInstance::isValid)
-                .sorted(Comparator.comparing(instance -> instance.affix().getId()))
-                .findFirst()
+                .min(Comparator.comparing(instance -> instance.affix().getId()))
                 .orElse(null);
     }
 
