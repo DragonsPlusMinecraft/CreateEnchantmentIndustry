@@ -46,7 +46,6 @@ import plus.dragons.createenchantmentindustry.common.processing.enchanter.CEIEnc
 import plus.dragons.createenchantmentindustry.common.registry.CEIDataMaps;
 import plus.dragons.createenchantmentindustry.common.registry.CEIEnchantments;
 import plus.dragons.createenchantmentindustry.config.CEIConfig;
-import plus.dragons.createenchantmentindustry.util.CEIIntIntPair;
 import plus.dragons.createenchantmentindustry.util.CEILang;
 
 public class EnchantedBookPrintingBehaviour implements PrintingBehaviour {
@@ -59,16 +58,20 @@ public class EnchantedBookPrintingBehaviour implements PrintingBehaviour {
         this.tank = tank;
         this.original = original;
         this.enchantments = Map.copyOf(enchantments);
-        int result = 0;
-        for (var entry : enchantments.entrySet()) {
-            Optional<CEIIntIntPair> optional = Optional.empty();
-            var customCost = CEIDataMaps.PRINTING_ENCHANTED_BOOK_COST.get(entry.getKey());
-            if (customCost != null) {
-                optional = customCost.stream().filter(pair -> pair.level() == entry.getValue()).findFirst();
+        this.cost = enchantments.entrySet().stream()
+                .mapToInt(entry -> getPrintingCost(entry.getKey(), entry.getValue()))
+                .sum();
+    }
+
+    public static int getPrintingCost(Enchantment enchantment, int level) {
+        var customCosts = CEIDataMaps.PRINTING_ENCHANTED_BOOK_COST.get(enchantment);
+        if (customCosts != null) {
+            for (var cost : customCosts) {
+                if (cost.level() == level)
+                    return cost.value();
             }
-            result += optional.map(CEIIntIntPair::value).orElseGet(() -> (int) (CEIEnchantmentHelper.getEnchantmentCost(entry.getKey(), entry.getValue()) * CEIConfig.fluids().printingEnchantedBookCostMultiplier.get()));
         }
-        this.cost = result;
+        return (int) (CEIEnchantmentHelper.getEnchantmentCost(enchantment, level) * CEIConfig.fluids().printingEnchantedBookCostMultiplier.get());
     }
 
     public static Optional<DataResult<PrintingBehaviour>> create(Level level, SmartFluidTankBehaviour tank, ItemStack stack) {
