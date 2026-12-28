@@ -135,7 +135,7 @@
   "create_enchantment_industry.gui.experience_hatch.all": "全て",
   "create_enchantment_industry.gui.experience_hatch.exchange": "経験値交換量の設定",
   "create_enchantment_industry.gui.experience_hatch.points": "経験値ポイント",
-  "create_enchantment_industry.gui.experience_lantern.player_range": "Player XP Drain Range (blocks)",
+  "create_enchantment_industry.gui.experience_lantern.player_range": "Player XP Drain Range",
   "create_enchantment_industry.gui.goggles.affix_augmentor": "Affix Augmentor",
   "create_enchantment_industry.gui.goggles.affix_augmentor.cost": "Augmenting consumes: %1$s",
   "create_enchantment_industry.gui.goggles.affix_augmentor.empty_tank": "Empty Apotheotic Essence tank",

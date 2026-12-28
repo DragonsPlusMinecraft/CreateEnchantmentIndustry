@@ -133,7 +133,7 @@
     "create_enchantment_industry.gui.bookshelf.stat_value": "属性数值",
     "create_enchantment_industry.gui.experience_hatch.all": "全部",
     "create_enchantment_industry.gui.experience_hatch.exchange": "存取经验",
-    "create_enchantment_industry.gui.experience_lantern.player_range": "玩家经验抽取范围（格）",
+    "create_enchantment_industry.gui.experience_lantern.player_range": "玩家经验抽取范围",
     "create_enchantment_industry.gui.experience_hatch.points": "经验点数",
     "create_enchantment_industry.gui.goggles.apotheotic_stats": "神化属性：",
     "create_enchantment_industry.gui.goggles.bookshelf.allow_treasure": " - 允许宝藏型魔咒",

@@ -134,7 +134,7 @@
   "create_enchantment_industry.gui.experience_hatch.all": "All",
   "create_enchantment_industry.gui.experience_hatch.exchange": "Experience Exchange",
   "create_enchantment_industry.gui.experience_hatch.points": "Points",
-  "create_enchantment_industry.gui.experience_lantern.player_range": "Player XP Drain Range (blocks)",
+  "create_enchantment_industry.gui.experience_lantern.player_range": "Player XP Drain Range",
   "create_enchantment_industry.gui.goggles.affix_augmentor": "Affix Augmentor",
   "create_enchantment_industry.gui.goggles.affix_augmentor.cost": "Augmenting consumes: %1$s",
   "create_enchantment_industry.gui.goggles.affix_augmentor.empty_tank": "Empty Apotheotic Essence tank",
