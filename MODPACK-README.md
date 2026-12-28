@@ -134,6 +134,12 @@ Fields:
 
 The generated data map includes Create Experience Nuggets/Blocks, Super Experience items, the experience bucket, experience cake items, and optional entries for Create Stuff & Additions, Ars Nouveau, and Mystical Agriculture.
 
+### Experience Lantern
+
+Hold right-click on the panel at the tip of the lantern to set its player XP drain range. The panel faces up on a standing lantern and rotates with the block. Each lantern remembers its setting on moving contraptions.
+
+The range extends 1 to 4 blocks from the block center along each axis. New lanterns and existing saves default to 1 block. The setting only affects players. `experienceLanternDrainRate` still controls the amount per player every 10 ticks, and `experienceLanternPullRadius` still controls XP orb attraction.
+
 ### Fluid Experience Units
 
 `create_enchantment_industry:unit/experience` is a fluid data map that configures how much experience one mB of another mod's experience fluid represents.

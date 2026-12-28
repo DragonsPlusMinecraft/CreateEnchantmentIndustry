@@ -24,7 +24,6 @@ import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -32,9 +31,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
@@ -51,6 +52,7 @@ public class ExperienceLanternBlockEntity extends SmartBlockEntity implements IH
     protected FluidTankBehaviour tank;
     protected AABB effectiveAABB;
     protected int rate;
+    private ExperienceLanternRangeBehaviour playerRange;
 
     public ExperienceLanternBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -78,43 +80,30 @@ public class ExperienceLanternBlockEntity extends SmartBlockEntity implements IH
         return tank;
     }
 
-    protected void drainExp() {
-        List<Player> players = level.getEntitiesOfClass(Player.class, effectiveAABB, player -> player.isAlive() && !player.isSpectator());
-        if (!players.isEmpty()) {
-            AtomicInteger sum = new AtomicInteger();
-            players.forEach(player -> {
-                var playerExp = ExperienceHelper.getExperienceForPlayer(player);
-                if (playerExp >= rate) sum.addAndGet(rate);
-                else if (playerExp != 0) sum.addAndGet(playerExp);
-            });
-            if (sum.get() != 0) {
-                var inserted = tank.getPrimaryHandler().fill(new FluidStack(CEIFluids.EXPERIENCE.get(), sum.get()), IFluidHandler.FluidAction.EXECUTE);
-                if (inserted != 0) {
-                    for (var player : players) {
-                        var total = ExperienceHelper.getExperienceForPlayer(player);
-                        if (inserted >= rate) {
-                            if (total >= rate) {
-                                player.giveExperiencePoints(-rate);
-                                inserted -= rate;
-                            } else if (total != 0) {
-                                inserted -= total;
-                                player.giveExperiencePoints(-total);
-                            }
-                        } else if (inserted > 0) {
-                            if (total >= inserted) {
-                                player.giveExperiencePoints(-inserted);
-                                inserted = 0;
-                            } else {
-                                inserted -= total;
-                                player.giveExperiencePoints(-total);
-                            }
-                        } else {
-                            break;
-                        }
-                    }
-                }
+    static void drainPlayers(Level level, Vec3 center, int range, IFluidHandler tank, int rate) {
+        var area = new AABB(center, center).inflate(range);
+        List<Player> players = level.getEntitiesOfClass(Player.class, area, player -> player.isAlive() && !player.isSpectator());
+        long requested = 0;
+        for (Player player : players)
+            requested += Math.min(rate, ExperienceHelper.getExperienceForPlayer(player));
+        if (requested == 0)
+            return;
+
+        int amount = (int) Math.min(Integer.MAX_VALUE, requested);
+        int remaining = tank.fill(new FluidStack(CEIFluids.EXPERIENCE.get(), amount), IFluidHandler.FluidAction.EXECUTE);
+        for (Player player : players) {
+            if (remaining == 0)
+                break;
+            int drained = Math.min(Math.min(rate, remaining), ExperienceHelper.getExperienceForPlayer(player));
+            if (drained > 0) {
+                player.giveExperiencePoints(-drained);
+                remaining -= drained;
             }
         }
+    }
+
+    protected void drainExp() {
+        drainPlayers(level, worldPosition.getCenter(), playerRange.getValue(), tank.getPrimaryHandler(), rate);
         List<ExperienceOrb> experienceOrbs = level.getEntitiesOfClass(ExperienceOrb.class, effectiveAABB);
         if (!experienceOrbs.isEmpty()) {
             for (var orb : experienceOrbs) {
@@ -150,6 +139,8 @@ public class ExperienceLanternBlockEntity extends SmartBlockEntity implements IH
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
         tank = new FluidTankBehaviour(this, this::createTank);
         behaviours.add(tank);
+        playerRange = new ExperienceLanternRangeBehaviour(this);
+        behaviours.add(playerRange);
     }
 
     protected void onFluidStackChanged(FluidStack newFluidStack) {

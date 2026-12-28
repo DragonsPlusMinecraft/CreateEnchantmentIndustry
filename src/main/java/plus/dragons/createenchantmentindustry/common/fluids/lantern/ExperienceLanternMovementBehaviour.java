@@ -22,74 +22,33 @@ import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
 import com.simibubi.create.api.contraption.storage.fluid.MountedFluidStorageWrapper;
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
-import plus.dragons.createenchantmentindustry.common.fluids.experience.ExperienceHelper;
 import plus.dragons.createenchantmentindustry.common.registry.CEIFluids;
 import plus.dragons.createenchantmentindustry.config.CEIConfig;
 
 public class ExperienceLanternMovementBehaviour implements MovementBehaviour {
     @Override
     public void tick(MovementContext context) {
-        if (!context.world.isClientSide && context.world.getGameTime() % 10 == 0) {
-            var effectiveAABB = new AABB(context.position.subtract(0.5d, 0.5d, 0.5d), context.position.add(0.5d, 0.5d, 0.5d)).inflate(0.5);
-            drainExp(context.world,
-                    effectiveAABB,
-                    context.contraption.getStorage().getFluids());
+        if (context.world.isClientSide || context.position == null)
+            return;
+        var effectiveAABB = AABB.ofSize(context.position, 2, 2, 2);
+        if (context.world.getGameTime() % 10 == 0) {
+            var tank = context.contraption.getStorage().getFluids();
+            int range = ExperienceLanternRangeBehaviour.readRange(context.blockEntityData);
+            ExperienceLanternBlockEntity.drainPlayers(context.world, context.position, range, tank, CEIConfig.fluids().experienceLanternDrainRate.get());
+            drainExp(context.world, effectiveAABB, tank);
         }
-        if (!context.world.isClientSide && CEIConfig.fluids().experienceLanternPullToggle.get()) {
-            var effectiveAABB = new AABB(context.position.subtract(0.5d, 0.5d, 0.5d), context.position.add(0.5d, 0.5d, 0.5d)).inflate(0.5);
-            pullExp(context.world,
-                    effectiveAABB,
-                    context.position);
-        }
+        if (CEIConfig.fluids().experienceLanternPullToggle.get())
+            pullExp(context.world, effectiveAABB, context.position);
     }
 
     protected void drainExp(Level level, AABB effectiveAABB, MountedFluidStorageWrapper tank) {
-        var rate = CEIConfig.fluids().experienceLanternDrainRate.get();
-        List<Player> players = level.getEntitiesOfClass(Player.class, effectiveAABB, player -> player.isAlive() && !player.isSpectator());
-        if (!players.isEmpty()) {
-            AtomicInteger sum = new AtomicInteger();
-            players.forEach(player -> {
-                var playerExp = ExperienceHelper.getExperienceForPlayer(player);
-                if (playerExp >= rate) sum.addAndGet(rate);
-                else if (playerExp != 0) sum.addAndGet(playerExp);
-            });
-            if (sum.get() != 0) {
-                var inserted = tank.fill(new FluidStack(CEIFluids.EXPERIENCE.get(), sum.get()), IFluidHandler.FluidAction.EXECUTE);
-                if (inserted != 0) {
-                    for (var player : players) {
-                        var total = ExperienceHelper.getExperienceForPlayer(player);
-                        if (inserted >= rate) {
-                            if (total >= rate) {
-                                player.giveExperiencePoints(-rate);
-                                inserted -= rate;
-                            } else if (total != 0) {
-                                inserted -= total;
-                                player.giveExperiencePoints(-total);
-                            }
-                        } else if (inserted > 0) {
-                            if (total >= inserted) {
-                                player.giveExperiencePoints(-inserted);
-                                inserted = 0;
-                            } else {
-                                inserted -= total;
-                                player.giveExperiencePoints(-total);
-                            }
-                        } else {
-                            break;
-                        }
-                    }
-                }
-            }
-        }
         List<ExperienceOrb> experienceOrbs = level.getEntitiesOfClass(ExperienceOrb.class, effectiveAABB);
         if (!experienceOrbs.isEmpty()) {
             for (var orb : experienceOrbs) {

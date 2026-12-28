@@ -194,7 +194,7 @@
   "create_enchantment_industry.ponder.experience_hatch.intro.text_7": "Vous pouvez désormais insérer et extraire directement le colorant cyan en tant qu' \"Expérience Cyan\"",
   "create_enchantment_industry.ponder.experience_lantern.intro.header": "Introduction à la lanterne d'expérience",
   "create_enchantment_industry.ponder.experience_lantern.intro.text_1": "La lanterne d'expérience absorbe l'expérience des joueurs situés à proximité ainsi que les orbes d'expérience. Elle brille en fonction de la quantité d'expérience accumulée à l'intérieur.",
-  "create_enchantment_industry.ponder.experience_lantern.intro.text_2": "La lanterne  d'expérience marche également dans des machines",
+  "create_enchantment_industry.ponder.experience_lantern.intro.text_4": "La lanterne  d'expérience marche également dans des machines",
   "create_enchantment_industry.ponder.mechanical_grindstone.extra.header": "Ponçage avec la meule mécanique",
   "create_enchantment_industry.ponder.mechanical_grindstone.extra.text_1": "La meuleuse mécanique possède non seulement toutes les caractéristiques d'une meule...",
   "create_enchantment_industry.ponder.mechanical_grindstone.extra.text_2": "...mais il possède également les caractéristiques du papier de verre",

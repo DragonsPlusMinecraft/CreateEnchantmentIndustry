@@ -194,7 +194,7 @@
   "create_enchantment_industry.ponder.experience_hatch.intro.text_7": "Вече може директно да давате или взимате Синьо - зелена боя като \"Синьо - зелена магия\"",
   "create_enchantment_industry.ponder.experience_lantern.intro.header": "Въведение в работата с Чародейски фенер",
   "create_enchantment_industry.ponder.experience_lantern.intro.text_1": "Чародейският фенер абсорбира магията от близки играчи или Магически зрънца. В този момент светва в зависимост от количеството магия, абсорбирана във вътрешността му",
-  "create_enchantment_industry.ponder.experience_lantern.intro.text_2": "Чародейският фенер също работи и на Сглобки",
+  "create_enchantment_industry.ponder.experience_lantern.intro.text_4": "Чародейският фенер също работи и на Сглобки",
   "create_enchantment_industry.ponder.mechanical_grindstone.extra.header": "Шкурене с Механично точило",
   "create_enchantment_industry.ponder.mechanical_grindstone.extra.text_1": "Механичното точило не само работи като Точило...",
   "create_enchantment_industry.ponder.mechanical_grindstone.extra.text_2": "...но също има и свойствата на Шкурка",

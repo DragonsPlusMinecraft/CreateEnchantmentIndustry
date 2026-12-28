@@ -192,7 +192,7 @@
   "create_enchantment_industry.ponder.experience_hatch.intro.text_7": "Теперь вы можете напрямую сохранять и извлекать свой опыт как 'Голубой опыт'",
   "create_enchantment_industry.ponder.experience_lantern.intro.header": "Знакомством с фонарём опыта",
   "create_enchantment_industry.ponder.experience_lantern.intro.text_1": "Фонарь опыта поглощает опыт от ближайших игроков и сфер опыта. Его свечение зависит от количества накопленного опыта",
-  "create_enchantment_industry.ponder.experience_lantern.intro.text_2": "Фонарь опыта также работает на штуковинах",
+  "create_enchantment_industry.ponder.experience_lantern.intro.text_4": "Фонарь опыта также работает на штуковинах",
   "create_enchantment_industry.ponder.mechanical_grindstone.extra.header": "Шлифовкой с механическим точилом",
   "create_enchantment_industry.ponder.mechanical_grindstone.extra.text_1": "Механическое точило обладает не только всеми характеристиками обычного точила...",
   "create_enchantment_industry.ponder.mechanical_grindstone.extra.text_2": "...но и свойствами наждачной бумаги",
