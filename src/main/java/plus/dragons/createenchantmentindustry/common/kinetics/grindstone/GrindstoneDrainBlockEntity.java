@@ -39,6 +39,8 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.Containers;
@@ -71,8 +73,10 @@ import plus.dragons.createenchantmentindustry.config.CEIConfig;
 @FieldsNullabilityUnknownByDefault
 public class GrindstoneDrainBlockEntity extends KineticBlockEntity implements Clearable {
     public static final int GRINDING_TIME = 20;
+    private static final int GRINDING_SOUND_INTERVAL = 10;
     public ProcessingInventory inventory;
     private ItemStack processedItem = ItemStack.EMPTY;
+    private long nextGrindingSoundTick;
     protected SmartFluidTankBehaviour tank;
     private DirectBeltInputBehaviour beltInput;
     private AdvancementBehaviour advancement;
@@ -375,7 +379,11 @@ public class GrindstoneDrainBlockEntity extends KineticBlockEntity implements Cl
         if (!processedItem.isEmpty()) {
             spawnProcessedParticles(processedItem);
             processedItem = ItemStack.EMPTY;
-            level.levelEvent(1042, worldPosition, 0);
+            long now = level.getGameTime();
+            if (now >= nextGrindingSoundTick) {
+                nextGrindingSoundTick = now + GRINDING_SOUND_INTERVAL;
+                level.playLocalSound(worldPosition, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, .35f, level.random.nextFloat() * .1f + .9f, false);
+            }
         }
     }
 
